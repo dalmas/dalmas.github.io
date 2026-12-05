@@ -96,6 +96,8 @@
       padding: clamp(1.25rem, 5vw, 2.5rem);
     }
 
+    article + article { margin-top: 1.5rem; }
+
     .post-meta {
       color: var(--muted);
       font-size: .9rem;
@@ -143,6 +145,7 @@
       <nav aria-label="Main navigation">
         <a href="#home">Home</a>
         <a href="#project">Project</a>
+        <a href="#hardware-identification">Hardware</a>
       </nav>
     </div>
   </header>
@@ -187,8 +190,51 @@
       </p>
 
       <aside class="status" aria-label="Project status">
-        <p><strong>Status:</strong> research is just beginning. The next step is to identify and document this unit's hardware.</p>
+        <p><strong>Status:</strong> initial hardware identification is documented. The next step is to verify component markings and investigate conflicting memory and power-management reports.</p>
       </aside>
+    </article>
+
+    <article id="hardware-identification" aria-labelledby="hardware-post-title">
+      <div class="post-meta">
+        <time datetime="2026-12-05">December 5, 2026</time>
+        <span aria-hidden="true"> · </span>
+        <span>Hardware research</span>
+      </div>
+
+      <h2 id="hardware-post-title">Identifying the hardware: first findings</h2>
+      <p>
+        Before considering any Linux installation, I started by recording what
+        the box already reports and comparing it with the physical board. I
+        connected to the serial console at 115200 baud, saved the boot output,
+        and ran read-only checks for system, CPU, memory, and storage information.
+        I also photographed the board and component markings. Unique device
+        identifiers are redacted from the public record.
+      </p>
+
+      <h2>What the evidence shows so far</h2>
+      <ul>
+        <li>The PCB is marked <code>IK316Q-EMCP_V4.1</code> and <code>221024</code>.</li>
+        <li>The device tree reports an Allwinner H616 platform, and the system reports four Cortex-A53 CPU cores. The SoC package itself is marked <code>K316-H</code>; the relationship between that marking and the device-tree identification still needs confirmation.</li>
+        <li>The factory system runs Linux 4.9.170 in an Android-style environment. The bootloader reports 1,024 MB of DRAM, but the kernel's <code>MemTotal</code> value is anomalous, so the installed memory capacity is not yet independently verified.</li>
+        <li>The eMMC user area is about 7.82 GB (7.28 GiB). The kernel also detects an SSV6006C-family Wi-Fi driver on an SDIO device.</li>
+        <li>A close-up of a power-management IC appears to show <code>AXP313A</code>. That conflicts with the bootloader's AXP1530 report and an AXP2101-related kernel message, so the component identity remains provisional.</li>
+      </ul>
+
+      <h2>Next steps</h2>
+      <p>
+        I will compare the chip markings with reliable component references and
+        inspect the device-tree bindings to resolve the SoC and power-management
+        discrepancies. I will also investigate the inconsistent memory report
+        and document the boot chain and available recovery options before
+        attempting any changes to the device. No Linux installation has been
+        attempted yet.
+      </p>
+      <p>
+        The
+        <a href="https://github.com/dalmas/IK316K-EMCP_V4.1/blob/main/docs/hardware-identification.md">hardware identification notes</a>
+        contain the detailed evidence, uncertainties, and sanitized serial
+        transcript.
+      </p>
     </article>
   </main>
 
