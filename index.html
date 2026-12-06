@@ -146,6 +146,7 @@
         <a href="#home">Home</a>
         <a href="#project">Project</a>
         <a href="#hardware-identification">Hardware</a>
+        <a href="#stock-backup">Backup</a>
       </nav>
     </div>
   </header>
@@ -190,7 +191,7 @@
       </p>
 
       <aside class="status" aria-label="Project status">
-        <p><strong>Status:</strong> initial hardware identification is documented. The next step is to verify component markings and investigate conflicting memory and power-management reports.</p>
+        <p><strong>Status:</strong> initial hardware identification and a local stock eMMC backup are documented. The restore procedure remains unverified, and no Linux installation has been attempted.</p>
       </aside>
     </article>
 
@@ -235,6 +236,64 @@
         contain the detailed evidence, uncertainties, and sanitized serial
         transcript.
       </p>
+    </article>
+
+    <article id="stock-backup" aria-labelledby="backup-post-title">
+      <div class="post-meta">
+        <time datetime="2026-12-06">December 6, 2026</time>
+        <span aria-hidden="true"> · </span>
+        <span>Recovery preparation</span>
+      </div>
+
+      <h2 id="backup-post-title">Preserving the stock eMMC before kernel experiments</h2>
+      <p>
+        Before changing the boot process, I continued Phase 1 by inventorying
+        the eMMC and trying to preserve the stock firmware. The ordinary Android
+        shell runs as UID 2000, while the eMMC block devices are restricted to
+        root. ADB was available, but its normal shell did not have permission
+        to read those devices.
+      </p>
+
+      <h2>Getting a verifiable read path</h2>
+      <p>
+        This Android build exposed a root-capable ADB daemon. The first attempt
+        to stream a partition through <code>su -c</code> produced data whose
+        length and hash did not match the device, so I discarded that
+        incomplete file. I switched to root <code>adbd</code> and direct
+        <code>adb exec-out dd</code> streaming. The host copy then matched both
+        the expected byte count and a SHA-256 calculated on the device.
+      </p>
+      <p>
+        Restarting ADB as root temporarily disconnected the device and
+        required reauthorization. After the backup, I returned ADB to
+        non-root mode and confirmed the shell was back to UID 2000.
+      </p>
+
+      <h2>What was saved</h2>
+      <ul>
+        <li>Eighteen images: named partitions <code>mmcblk0p1</code> through <code>mmcblk0p16</code>, plus <code>mmcblk0boot0</code> and <code>mmcblk0boot1</code>.</li>
+        <li>The images total 3,357,540,352 bytes. Their sizes and device-side hashes were checked, and the saved SHA-256 manifest passed an independent verification.</li>
+        <li><code>mmcblk0p17</code> (<code>UDISK</code>, mounted as <code>/data</code>) was excluded to avoid copying user data. RPMB and the whole-disk GPT were also not included.</li>
+      </ul>
+      <p>
+        The firmware images and checksum files stay in a Git-ignored local
+        directory; they are not published. I captured the tested procedure in
+        the
+        <a href="https://github.com/dalmas/IK316K-EMCP_V4.1/blob/main/docs/emmc-backup-process.md">step-by-step backup guide</a>
+        and saved a standalone Python version of the host-side routine as a
+        <a href="https://github.com/dalmas/IK316K-EMCP_V4.1/blob/main/scripts/backup_emmc.py">reusable Python utility</a>.
+      </p>
+
+      <h2>What this does not prove</h2>
+      <p>
+        This is not a full eMMC image and is not yet a tested restore method.
+        The partition table still needs to be preserved, and a credible stock
+        recovery procedure must be verified before changing boot or storage.
+        No eMMC writes or Linux boot attempts have been made.
+      </p>
+      <aside class="status" aria-label="Bring-up status">
+        <p><strong>Next:</strong> establish and document a verified recovery route, then determine whether the existing bootloader can test external media without modifying eMMC.</p>
+      </aside>
     </article>
   </main>
 
