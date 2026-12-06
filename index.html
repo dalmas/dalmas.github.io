@@ -147,6 +147,7 @@
         <a href="#project">Project</a>
         <a href="#hardware-identification">Hardware</a>
         <a href="#stock-backup">Backup</a>
+        <a href="#uart-ram-boot">UART boot</a>
       </nav>
     </div>
   </header>
@@ -191,7 +192,7 @@
       </p>
 
       <aside class="status" aria-label="Project status">
-        <p><strong>Status:</strong> initial hardware identification and a local stock eMMC backup are documented. The restore procedure remains unverified, and no Linux installation has been attempted.</p>
+        <p><strong>Status:</strong> initial hardware identification and a local stock eMMC backup are documented. A RAM-only boot test reached a minimal initramfs using the factory kernel; no custom kernel or persistent Linux installation has been attempted. The restore procedure remains unverified.</p>
       </aside>
     </article>
 
@@ -227,8 +228,9 @@
         inspect the device-tree bindings to resolve the SoC and power-management
         discrepancies. I will also investigate the inconsistent memory report
         and document the boot chain and available recovery options before
-        attempting any changes to the device. No Linux installation has been
-        attempted yet.
+        attempting any changes to the device. A volatile UART boot test has
+        since been completed without changing eMMC contents; no installation
+        has been attempted.
       </p>
       <p>
         The
@@ -289,11 +291,70 @@
         This is not a full eMMC image and is not yet a tested restore method.
         The partition table still needs to be preserved, and a credible stock
         recovery procedure must be verified before changing boot or storage.
-        No eMMC writes or Linux boot attempts have been made.
+        No eMMC writes have been made. A separate volatile test has now booted
+        the factory kernel with a minimal initramfs; no custom kernel or
+        installation has been attempted.
       </p>
       <aside class="status" aria-label="Bring-up status">
-        <p><strong>Next:</strong> establish and document a verified recovery route, then determine whether the existing bootloader can test external media without modifying eMMC.</p>
+        <p><strong>Status:</strong> the recovery route remains unverified. A separate UART-to-RAM test has now confirmed a non-persistent boot path; see the latest project entry.</p>
       </aside>
+    </article>
+
+    <article id="uart-ram-boot" aria-labelledby="uart-boot-title">
+      <div class="post-meta">
+        <time datetime="2026-12-06">December 6, 2026</time>
+        <span aria-hidden="true"> · </span>
+        <span>Boot-chain experiment</span>
+      </div>
+
+      <h2 id="uart-boot-title">A first RAM-only boot over UART</h2>
+      <p>
+        I tested whether the box's U-Boot could receive a boot image over its
+        serial console and start it from RAM, without flashing or changing the
+        eMMC. U-Boot 2018.05 exposes the YMODEM loader <code>loady</code> and
+        the <code>bootm</code> command. The stock boot partition is an Android
+        boot-header-v2 image containing an AArch64 kernel, ramdisk, and DTB.
+      </p>
+
+      <h2>Building a safe test image</h2>
+      <p>
+        For this test I reused the backed-up factory kernel and DTB, replacing
+        the Android ramdisk with a tiny static ARM init. It prints a marker to
+        the serial console and then pauses; it has no mount or block-device
+        operations. The test image used the same Android v2 format and the
+        stock component load addresses.
+      </p>
+      <p>
+        The 18,780,160-byte image was sent with YMODEM to RAM address
+        <code>0x45000000</code>. U-Boot's CRC32 matched the host checksum
+        (<code>228fe8a9</code>). I set only temporary boot arguments with a
+        serial console and <code>init=/init</code>, then ran
+        <code>bootm 0x45000000</code>. I did not run <code>saveenv</code>.
+      </p>
+
+      <h2>Result and limits</h2>
+      <p>
+        The stock Linux 4.9.170 AArch64 kernel started and executed the test
+        initramfs, which printed
+        <code>IK316 RAM init reached; no eMMC mounts performed.</code> The
+        init then paused as designed. No eMMC filesystem was mounted and no
+        eMMC write was issued.
+      </p>
+      <p>
+        This verifies the UART transfer, Android boot-image parsing, AArch64
+        handoff, and a volatile RAM-only test path. It does not boot a new
+        kernel or establish that a Linux distribution is supported. A
+        credible stock restore procedure is still outstanding, so all future
+        work must remain non-persistent until recovery is verified.
+      </p>
+      <p>
+        The
+        <a href="https://github.com/dalmas/IK316K-EMCP_V4.1/blob/main/docs/kernel-bringup-plan.md">bring-up plan</a>,
+        <a href="https://github.com/dalmas/IK316K-EMCP_V4.1/blob/main/docs/hardware/serial-boot-2026-12-05.log">sanitized serial log</a>,
+        and
+        <a href="https://github.com/dalmas/IK316K-EMCP_V4.1/blob/main/scripts/ram-only-init.S">test init source</a>
+        record the procedure and evidence.
+      </p>
     </article>
   </main>
 
