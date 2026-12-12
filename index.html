@@ -114,6 +114,20 @@
     article ul { padding-left: 1.25rem; }
     article li { margin-block: .45rem; }
 
+    .post-figure { margin: 1.5rem 0; }
+    .post-figure img {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      display: block;
+      height: auto;
+      width: 100%;
+    }
+    .post-figure figcaption {
+      color: var(--muted);
+      font-size: .9rem;
+      margin-top: .5rem;
+    }
+
     .status {
       background: #eef7f7;
       border-left: 3px solid var(--accent);
@@ -376,6 +390,11 @@
         <a href="https://github.com/sicXnull/armbian-build/releases/tag/v24.8.0-trunk.425">sicXnull armbian-build v24.8.0-trunk.425 release</a>.
         I was able to boot the TV box from the card and reach the desktop.
       </p>
+      <figure class="post-figure">
+        <img src="https://raw.githubusercontent.com/dalmas/IK316K-EMCP_V4.1/main/docs/hardware/20261208_armbian-desktop.png"
+          alt="Armbian desktop running on the TV box, shown on the display">
+        <figcaption>User-provided photo, cropped to the TV display; the desktop account label has been redacted.</figcaption>
+      </figure>
 
       <h2>Fixing the X server startup</h2>
       <p>
