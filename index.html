@@ -148,6 +148,7 @@
         <a href="#hardware-identification">Hardware</a>
         <a href="#stock-backup">Backup</a>
         <a href="#uart-ram-boot">UART boot</a>
+        <a href="#sd-card-boot">SD boot</a>
       </nav>
     </div>
   </header>
@@ -192,7 +193,7 @@
       </p>
 
       <aside class="status" aria-label="Project status">
-        <p><strong>Status:</strong> initial hardware identification and a local stock eMMC backup are documented. A RAM-only boot test reached a minimal initramfs using the factory kernel; no custom kernel or persistent Linux installation has been attempted. The restore procedure remains unverified.</p>
+        <p><strong>Status:</strong> initial hardware identification and a local stock eMMC backup are documented. A RAM-only UART test and a user-reported Armbian SD-card boot have both succeeded. No custom kernel or internal-eMMC installation has been attempted; the restore procedure remains unverified.</p>
       </aside>
     </article>
 
@@ -354,6 +355,52 @@
         and
         <a href="https://github.com/dalmas/IK316K-EMCP_V4.1/blob/main/scripts/ram-only-init.S">test init source</a>
         record the procedure and evidence.
+      </p>
+    </article>
+
+    <article id="sd-card-boot" aria-labelledby="sd-card-boot-title">
+      <div class="post-meta">
+        <time datetime="2026-12-12">December 12, 2026</time>
+        <span aria-hidden="true"> · </span>
+        <span>First removable-media Linux boot</span>
+      </div>
+
+      <h2 id="sd-card-boot-title">Booting an unofficial Armbian image from microSD</h2>
+      <p>
+        I followed the
+        <a href="https://forum.armbian.com/topic/45466-how-to-install-armbian-on-mxq-pro-4k-5g-with-all-winner-h3-processor/">Armbian forum topic about the MXQ Pro 4K 5G</a>
+        and wrote an unofficial image to microSD with Armbian Imager 2.5.1.
+        The image was
+        <code>Armbian-unofficial_24.11.0-trunk_X96q_bookworm_current_6.6.44_mate_desktop.img.xz</code>,
+        from the
+        <a href="https://github.com/sicXnull/armbian-build/releases/tag/v24.8.0-trunk.425">sicXnull armbian-build v24.8.0-trunk.425 release</a>.
+        I was able to boot the TV box from the card and reach the desktop.
+      </p>
+
+      <h2>Fixing the X server startup</h2>
+      <p>
+        The desktop's X server initially failed with
+        <code>AddScreen/ScreenInit failed</code>. Based on the troubleshooting
+        transcript, I resolved it by configuring Xorg's <code>modesetting</code>
+        driver with acceleration disabled, preferring HDMI at 1920x1080, and
+        allowing 1920x1080 or 1280x720 display modes.
+      </p>
+
+      <h2>What is and is not confirmed</h2>
+      <p>
+        This is a successful user-reported boot of an unofficial image labeled
+        for X96q hardware; it is not yet confirmation of the image's exact SoC
+        or DRAM compatibility with this board. I have not recorded a serial
+        boot log, the running device-tree identifiers, an image checksum, or
+        whether the system mounted or wrote to internal eMMC. Therefore I
+        cannot yet claim that the SD boot left eMMC untouched.
+      </p>
+      <p>
+        Next I will capture the running kernel and device-tree identity, root
+        filesystem and mount information, and a complete serial log. I will
+        continue avoiding eMMC writes. The
+        <a href="https://github.com/dalmas/IK316K-EMCP_V4.1/blob/main/docs/kernel-bringup-plan.md#5-perform-the-first-hardware-boot">bring-up notes</a>
+        track the remaining verification.
       </p>
     </article>
   </main>
